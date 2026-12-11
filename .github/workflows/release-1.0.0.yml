@@ -1,0 +1,37 @@
+name: Publish Productivity Dashboard 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.0.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.0.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify the three original installation files
+        run: |
+          sha256sum -c <<'SUM'
+          fb6ef2283f01c54290f2cab259163b88328872be93acf2c5d1ef16bdc080d801  main.js
+          a701ae10d4ca296bb572cb2e7535cbcb67373902ea53542cf4f12950609baac1  manifest.json
+          f23c38e2bc0253a6bfab08d82cae609fae4756d8cf9219d498189dd90fad8282  styles.css
+          SUM
+      - name: Publish the first BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release 1.0.0 already exists; leaving it untouched."
+            exit 0
+          fi
+          gh release create 1.0.0 main.js manifest.json styles.css \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Productivity Dashboard 1.0.0" --latest \
+            --notes "First release for Obsidian. Track wake and sleep times, productive hours by day type, daily verdicts, streaks, and history. Install through BRAT using tanishdt/productivity-dashboard or download all three installation files."
