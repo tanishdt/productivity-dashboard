@@ -20,4 +20,17 @@ Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](
 
 Run **Create productivity dashboard** from the command palette. Use **Log wake-up time now** and **Log sleep time now** to record your day. Open the dashboard to review your hours, verdict, and history.
 
-This repository distributes the compiled plugin. The original development source was not included in the 1.0.0 package.
+## Choose where productive time comes from
+
+On the **Today** card, choose **Productive time source**:
+
+- **Manual** (default): enter the time yourself as before.
+- **Study Dashboard** or **Work Dashboard**: count completed sessions in that plugin, across its dashboards in this vault.
+- **Study + Work dashboards**: count both. Overlapping sessions count once.
+
+Selections are per Productivity Dashboard and apply from the local date you make the change. Switching modes does not modify your manual entries or earlier dates. Past automatic days continue to reflect their selected session logs; if a source is disabled or removed, its totals are unavailable, not zero. No notes are created or altered in either source dashboard. If a selected plugin isn't installed or enabled, the Today card tells you how to set it up. A recorded work day still needs wake and sleep times to get a productivity verdict.
+
+## Testing
+
+Run `node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the new integration is maintained in `automatic-time.js` and included in the compiled plugin.
+

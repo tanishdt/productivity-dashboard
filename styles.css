@@ -1225,3 +1225,7 @@ body.is-mobile .pd-tile-edit {
 body.is-mobile .pd-quick .pd-input {
 	min-height: 40px;
 }
+
+/* Keep the source control aligned with the existing time fields. */
+.pd-field label.pd-field-head { display: flex; align-items: stretch; flex-direction: column; gap: 5px; }
+.pd-field select.pd-input { width: 100%; }

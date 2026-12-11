@@ -1,0 +1,39 @@
+name: Publish Productivity Dashboard 1.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.1.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.1.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the dashboard and verify the installation files
+        run: |
+          node test.cjs
+          sha256sum -c <<'SUM'
+          04c83b211cdb0ea9b2dd456ea3b2f61bcf8f0782db4826c48fe93177d5c5d94e  main.js
+          37bfb51a86d3dbc4a844e8ac970ecf417460ba2ee56396d39ff803740380fcb2  manifest.json
+          7712e88da0ee8df5b906269c050017536c6a8f3b978d8ff527c9fa9a6879301d  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release 1.1.0 already exists; leaving it untouched."
+            exit 0
+          fi
+          gh release create 1.1.0 main.js manifest.json styles.css \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Productivity Dashboard 1.1.0" --latest \
+            --notes "Choose manual productive time or import completed sessions from Study Dashboard, Work Dashboard, or both. Overlapping sessions count once. Preferences are per dashboard, existing manual records stay intact, and missing sources are clearly shown. Install or update via BRAT using tanishdt/productivity-dashboard."
+
