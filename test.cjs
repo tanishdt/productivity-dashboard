@@ -1,5 +1,11 @@
 const assert = require('node:assert/strict');
 const Module = require('node:module');
+const RealDate=Date;
+let nowMs=+new RealDate(2026,2,9,0,15);
+global.Date=class extends RealDate {
+  constructor(...args){if(args.length) super(...args);else super(nowMs)}
+  static now(){return nowMs}
+};
 class El {
   constructor(tag,opts) {
     this.tag=tag; this.opts=typeof opts==='string'?{cls:opts}:opts||{};
@@ -10,6 +16,12 @@ class El {
   createSpan(opts){return this.createEl('span',opts)}
   appendChild(el){this.children.push(el);return el}
   setAttribute(){}
+  contains(target){return Boolean(target&&this.find(el=>el===target))}
+  focus(){document.activeElement=this}
+  querySelector(selector){
+    const match=/^\[data-pd-date-action="([^"]+)"\]$/.exec(selector);
+    return match ? this.find(el=>el.dataset.pdDateAction===match[1]) : null;
+  }
   setText(text){this.opts.text=text}
   empty(){this.children=[]}
   toggleClass(){}
@@ -28,7 +40,12 @@ class Plugin {
   addCommand(){}
   registerEvent(){}
 }
-class MarkdownRenderChild {constructor(el){this.containerEl=el}}
+class MarkdownRenderChild {
+  constructor(el){this.containerEl=el;el.isConnected=true;this.cleanup=[]}
+  register(fn){this.cleanup.push(fn)}
+  registerInterval(id){this.register(()=>clearInterval(id))}
+  dispose(){for(const fn of this.cleanup)fn()}
+}
 class UI {constructor(){}}
 class File {constructor(path){this.path=path}}
 const api = { Plugin, MarkdownRenderChild, PluginSettingTab:UI, Modal:UI,FuzzySuggestModal:UI,
@@ -52,15 +69,21 @@ const handler = {};
 const app={plugins:{getPlugin:id=>active[id],manifests:{}},workspace:{onLayoutReady:f=>f()},
  vault:{getMarkdownFiles:()=>[...records.keys()],on:(id,f)=>handler[id]=f},
  metadataCache:{getFileCache:f=>({frontmatter:records.get(f)}),on:(id,f)=>handler[id]=f}};
-global.document={createElementNS:(ns,tag)=>new El(tag)};
+global.document={activeElement:null,createElementNS:(ns,tag)=>new El(tag)};
+global.window={setTimeout,clearTimeout,setInterval};
 (async()=>{
 const p=new Dashboard(app);
 await p.onload();
 const root=new El('article');
 let child;
 p.blocks['productivity-today']('id: cfa',root,{addChild(v){child=v}});
+const statsRoot=new El('article');
+let statsChild;
+p.blocks['productivity-stats']('id: cfa',statsRoot,{addChild(v){statsChild=v}});
+child.onload();
+statsChild.onload();
 const draw=()=>child.render();
-draw();
+const sleep=(ms=90)=>new Promise(resolve=>setTimeout(resolve,ms));
 const picker=()=>root.find(el=>el.tag==='select'&&el.opts.attr?.['aria-label']==='Productive time source');
 const value=()=>root.find(el=>el.opts.attr?.['aria-label']==='Automatic productive time')?.opts.text;
 assert.equal(picker().value,'manual');
@@ -91,6 +114,71 @@ await Promise.resolve();
 draw();assert.equal(value(),undefined);
 assert.equal(p.autoTime.project('cfa',curr).productiveMin,99);
 assert.deepEqual(saved.productivity.cfa.productiveSourceChanges,[{day:today,mode:'manual'}]);
+const nav=action=>root.find(el=>el.dataset.pdDateAction===action);
+const chosenDate=()=>root.find(el=>el.tag==='time').opts.attr.datetime;
+assert.deepEqual(root.find(el=>el.opts.attr?.role==="group"&&el.opts.attr['aria-label']==='Dashboard date navigation').children.map(el=>el.opts.attr['aria-label']),["Previous day","Today","Next day"]);
+assert.equal(chosenDate(),today);
+assert.ok(child.clockEl);
+assert.equal(today,'2026-03-09');
+assert.equal(yesterday,'2026-03-08');
+p.autoTime.choose('cfa',today,'study');
+p.days.days.set('past',{...old,path:'past',dashboardId:'cfa',wake:'07:00',sleep:'22:00',screenMin:30,essentialsMin:60,extraSleepMin:0,urgentMin:0,note:'Past note'});
+p.days.days.set('current',{...curr,path:'current',dashboardId:'cfa',wake:'09:00',sleep:'22:00',screenMin:30,essentialsMin:60,extraSleepMin:0,urgentMin:0,note:'Current note'});
+nav('previous').handlers.click();
+assert.equal(chosenDate(),yesterday);
+assert.equal(document.activeElement.dataset.pdDateAction,'previous');
+assert.ok(!child.clockEl);
+assert.ok(!picker());
+assert.equal(root.find(el=>el.opts.attr?.['aria-label']==='Productive time').value,'55m');
+assert.equal(root.find(el=>el.opts.attr?.['aria-label']==='Woke up').value,'07:00');
+await sleep();
+assert.ok(statsRoot.find(el=>el.opts.text==='Selected day'));
+assert.ok(statsRoot.find(el=>el.opts.text==='55m'));
+assert.ok(!statsRoot.find(el=>el.opts.text==='2h'));
+const note=root.find(el=>el.opts.attr?.['aria-label']==='Note for selected day');
+assert.equal(note.value,'Past note');
+const writes=[];
+p.days.save=async(dash,original,data)=>{await sleep(5);writes.push({dash,date:data.date,note:data.note,wake:data.wake});const path=original?.path||data.date;p.days.days.set(path,{...data,path,dashboardId:dash});return true};
+note.value='Past edit';
+note.handlers.change();
+const wake=root.find(el=>el.opts.attr?.['aria-label']==='Woke up');wake.value='06:30';wake.handlers.change();
+nav('next').handlers.click();
+assert.equal(chosenDate(),today);
+assert.equal(value(),'2h');
+assert.equal(root.find(el=>el.opts.attr?.['aria-label']==='Note for selected day').value,'Current note');
+await sleep();
+assert.deepEqual(writes.map(x=>[x.date,x.note,x.wake]),[[yesterday,'Past edit','07:00'],[yesterday,'Past edit','06:30']]);
+nav('next').handlers.click();
+assert.equal(chosenDate(),'2026-03-10');
+assert.equal(child.clockEl,null);
+await p.stampNow('cfa','wake');
+assert.equal(writes.at(-1).date,today);
+nav('today').handlers.click();
+assert.equal(chosenDate(),today);
+assert.ok(child.clockEl);
+nowMs=+new RealDate(2026,2,10,0,1);
+child.tick();
+await sleep();
+assert.equal(chosenDate(),'2026-03-10');
+assert.ok(child.clockEl);
+// A previously automatic day reads that day's sessions, not now's.
+p.getProd('cfa').productiveSourceChanges=[{day:yesterday,mode:'study'},{day:today,mode:'manual'}];
+nav('previous').handlers.click();
+assert.equal(chosenDate(),today);
+assert.equal(value(),undefined);
+nav('previous').handlers.click();
+assert.equal(chosenDate(),yesterday);
+assert.equal(value(),'1h');
+const fullRoot=new El('article');
+let fullChild;
+p.blocks['productivity-dashboard']('id: cfa',fullRoot,{addChild(v){fullChild=v}});
+fullChild.render();
+assert.equal(fullRoot.find(el=>el.tag==='time').opts.attr.datetime,yesterday);
+assert.ok(fullRoot.find(el=>el.opts.text==='Selected day'));
+assert.ok(fullRoot.find(el=>el.opts.text==='View data through selected date'));
+assert.equal(p.viewDay('other'),'2026-03-10');
+child.dispose();
+statsChild.dispose();
 p.onunload();
-console.log('Passed: real code-block rendering, four source choices, custom folders, no double count, missing/disabled UI, metadata edits and deletions, no manual overwrite, and prior-day protection.');
+console.log('Passed: real code-block rendering, shared date navigation, as-of stats, DST boundary, rapid edit followed by navigation, today command and midnight rollover, four source choices, custom folders, no double count, missing/disabled UI, metadata edits and deletions, no manual overwrite, and prior-day protection.');
 })().catch(e=>{console.error(e);process.exitCode=1});

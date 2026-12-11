@@ -44,7 +44,7 @@ class PDTimeIntegration {
     return pdModeFor(day, this.plugin.settings.productivity[dashboard]?.productiveSourceChanges);
   }
   async choose(dashboard, day, mode) {
-    if (!Object.hasOwnProperty.call(pdModes, mode)) return;
+    if (!Object.hasOwnProperty.call(pdModes, mode) || day !== w(new Date)) { this.plugin.refresh(); return; }
     const data = this.plugin.getProd(dashboard);
     data.productiveSourceChanges = [
       ...(Array.isArray(data.productiveSourceChanges) ? data.productiveSourceChanges : []).filter(entry => entry?.day && entry.day !== day),
@@ -119,9 +119,10 @@ class PDTimeIntegration {
     if (mode === "manual" || record.dayType !== "work") return record;
     return {...record, productiveMin: this.read(record.date, mode).minutes};
   }
-  renderPicker(parent, dashboard, day, mode) {
+  renderPicker(parent, dashboard, day, mode, editable=true) {
     const field = parent.createDiv("pd-field");
     const label = field.createEl("label", {text:"Productive time source",cls:"pd-field-head"});
+    if(!editable){label.createSpan({cls:"pd-muted",text:pdModes[mode]+" · Source changes apply from today"});return field}
     const select = label.createEl("select", {cls:"pd-input","attr":{"aria-label":"Productive time source"}});
     for (const [value,text] of Object.entries(pdModes)) select.createEl("option", {text, attr:{value}});
     select.value = mode;

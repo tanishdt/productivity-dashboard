@@ -1,0 +1,39 @@
+name: Publish Productivity Dashboard 1.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.2.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.2.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the dashboard and verify the installation files
+        run: |
+          TZ=America/New_York node test.cjs
+          sha256sum -c <<'SUM'
+          ced12a522ce0ccd1851aa063719b0aa8bda56312b932c4fbf1f008a1fd157f46  main.js
+          ad97cad32770039d195292528c4951d5c5f7f2c40ce480c5e47d40e54191fa2f  manifest.json
+          8fe18524adf254e5188a92fd85737749685988c33d8d9422817fa21ed90cecd3  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.2.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release 1.2.0 already exists; leaving it untouched."
+            exit 0
+          fi
+          gh release create 1.2.0 main.js manifest.json styles.css \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Productivity Dashboard 1.2.0" --latest \
+            --notes "Browse and edit any day from the main card using Previous day, Today and Next day next to the clock. Charts and history follow the selected date. Existing productive time sources and quick-log commands keep their original behavior. Install or update using BRAT: tanishdt/productivity-dashboard."
+

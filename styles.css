@@ -1229,3 +1229,24 @@ body.is-mobile .pd-quick .pd-input {
 /* Keep the source control aligned with the existing time fields. */
 .pd-field label.pd-field-head { display: flex; align-items: stretch; flex-direction: column; gap: 5px; }
 .pd-field select.pd-input { width: 100%; }
+
+/* Date navigation is grouped immediately before the date and live clock. */
+.pd-prod-hero .pd-date-side { flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.pd-date-nav { display: inline-flex; flex: none; align-items: center; gap: 3px; }
+.pd-date-nav .pd-date-button { padding: 0 9px; height: 36px; min-width: 36px; }
+.pd-date-nav .pd-date-button.is-current {
+	color: var(--interactive-accent);
+	background: var(--background-secondary);
+}
+.pd-date-nav .pd-date-button:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+}
+.pd-date-nav .pd-date-button svg { width: 16px; height: 16px; }
+.pd-selected-day-note textarea { resize: vertical; width: 100%; min-height: 44px; }
+body.is-mobile .pd-date-nav .pd-date-button { min-width: 44px; height: 44px; }
+@media (max-width: 480px) {
+	.pd-prod-hero .pd-date-side { margin-left: 0; }
+	.pd-prod-hero .pd-clock { font-size: 1.45rem; }
+	.pd-prod-hero .pd-date-side .pd-play { width: 44px; height: 44px; min-width: 44px; }
+}

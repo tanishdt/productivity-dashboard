@@ -20,6 +20,12 @@ Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](
 
 Run **Create productivity dashboard** from the command palette. Use **Log wake-up time now** and **Log sleep time now** to record your day. Open the dashboard to review your hours, verdict, and history.
 
+## Open a different day
+
+Use **Previous day**, **Today**, and **Next day** beside the date to review or edit a day directly in the main card. The live clock is shown only for today. Panels and exports show records through the selected date. If your note uses separate Productivity Dashboard blocks, those blocks follow the same date.
+
+The time-source selector changes the dashboard's preference from today onward; older days use the setting already effective for their date. The wake-up and sleep commands still log the real current day.
+
 ## Choose where productive time comes from
 
 On the **Today** card, choose **Productive time source**:
@@ -32,5 +38,5 @@ Selections are per Productivity Dashboard and apply from the local date you make
 
 ## Testing
 
-Run `node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the new integration is maintained in `automatic-time.js` and included in the compiled plugin.
+Run `TZ=America/New_York node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the new integration is maintained in `automatic-time.js` and included in the compiled plugin.
 
