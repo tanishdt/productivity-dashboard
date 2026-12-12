@@ -1,54 +1,77 @@
 class PDScreenTimeModal extends E.Modal {
   constructor(app, plugin, id, day, trigger) {
-    super(app); Object.assign(this,{plugin,id,day,trigger,mode:null,saving:false});
+    super(app); Object.assign(this,{plugin,id,day,trigger,saving:false});
   }
-  onOpen(){ this.draw(); }
-  draw(){
+  onOpen(){
     const el=this.contentEl;
-    el.empty(); this.titleEl.setText('Screen time · '+this.day);
-    const {raw,extra,prior,total}=this.plugin.getScreenBreakdown(this.id,this.day);
-    el.createEl('p',{cls:'setting-item-description',text:total===null
-      ?(raw===null?'Enter the phone total to see adjusted screen time.':'The phone total is lower than the time assigned to the previous day.')
-      :'Adjusted screen time: '+x(total)});
+    this.titleEl.setText('Screen time · '+this.day);
+    const initial=this.plugin.getScreenBreakdown(this.id,this.day);
     const prev=screenDateOffset(this.day,-1), next=screenDateOffset(this.day,1);
     const fields=[
-      ['total','Total screen time',raw,'Copy the unadjusted total your phone shows for '+this.day+'.'],
-      ['extra','Extra screen time for this day',extra,'Time after midnight that appears in '+next+'’s phone total but belongs to '+this.day+'.'],
-      ['prior','Screen time that belongs to the previous day',prior,'Time already in '+this.day+'’s phone total that belongs to '+prev+'. Same entry as the previous day’s extra time.'],
+      ['raw','Total screen time',initial.raw,'Copy the unadjusted total shown on your phone for this date.'],
+      ['extra','Extra screen time for this day',initial.extra,'After-midnight use before you slept. Your phone counts it under '+next+'.'],
+      ['prior','Screen time that belongs to the previous day',initial.prior,'The part of this date’s phone total that belongs to '+prev+'.'],
     ];
-    if(!this.mode){
-      for(const [mode,label,value,desc] of fields){
-        const row=el.createDiv('pd-screen-option');
-        const button=row.createEl('button',{type:'button',text:label});
-        button.addEventListener('click',()=>{this.mode=mode;this.draw();});
-        row.createDiv({cls:'setting-item-description',text:(value===null?'Not logged':x(value))+' · '+desc});
-      }
-      return;
-    }
-    const [,label,value,desc]=fields.find(f=>f[0]===this.mode);
-    el.createEl('p',{text:desc});
-    const input=el.createEl('input',{type:'text',cls:'pd-input',attr:{'aria-label':label,placeholder:'e.g. 2h or 2:30'}});
-    input.value=value===null||value===0&&this.mode!=='total'?'':x(value);
-    const error=el.createDiv({cls:'setting-item-description',attr:{role:'alert'}});
-    const controls=el.createDiv('pd-screen-actions');
-    const save=controls.createEl('button',{type:'button',cls:'mod-cta',text:'Save'});
-    const back=controls.createEl('button',{type:'button',text:'Back'});
-    back.addEventListener('click',()=>{if(!this.saving){this.mode=null;this.draw();}});
-    const submit=async ()=>{
-      if(this.saving)return;
-      const text=input.value.trim();
-      const value=text?vt(text,'h'):null;
-      if(text&&(value===null||!/^(?:\d+(?:\.\d+)?|\d+:[0-5]?\d|(?:(?:\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?\s*)?(?:\d+\s*m(?:in(?:ute)?s?)?)?)$/i.test(text))){
-        error.setText('Enter a duration such as 2h, 2:30 or 90m.');return;
-      }
-      this.saving=save.disabled=back.disabled=true;
-      try{await this.plugin.saveScreenTime(this.id,this.day,this.mode,value);this.close();}
-      catch(err){error.setText(err.message);}
-      finally{this.saving=save.disabled=back.disabled=false;}
+    const inputs={};
+    const preview=el.createDiv({cls:'pd-screen-preview',attr:{'aria-live':'polite'}});
+    const status=el.createDiv({cls:'setting-item-description',attr:{role:'status'}});
+    const error=el.createDiv({cls:'pd-screen-error',attr:{role:'alert'}});
+    const form=el.createEl('form');
+    const parse=(raw,key)=>{
+      const str=raw.trim();
+      if(!str)return key==='raw'?null:0;
+      const value=vt(str,'h');
+      if(value===null||!Number.isSafeInteger(value)||/^\d+:/.test(str)&&!/^\d+:[0-5]?\d$/.test(str))
+        throw new Error('Use a duration like 2h, 2:30, or 90m.');
+      return value;
     };
-    save.addEventListener('click',submit);
-    input.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();void submit();}});
-    input.focus();
+    function refreshPreview(){
+      try{
+        const raw=parse(inputs.raw.value,'raw'),extra=parse(inputs.extra.value,'extra'),prior=parse(inputs.prior.value,'prior');
+        preview.setText(raw===null?'Adjusted screen time: not entered':prior>raw?'Adjusted screen time: check the previous-day amount':'Adjusted screen time: '+x(raw+extra-prior));
+      }catch{preview.setText('Adjusted screen time: check the entered durations');}
+    }
+    for(const [key,label,value,desc] of fields){
+      const row=form.createDiv('pd-screen-option');
+      row.createEl('label',{text:label,cls:'pd-screen-label',attr:{for:'pd-screen-'+key}});
+      const control=row.createDiv('pd-screen-control');
+      const input=control.createEl('input',{type:'text',cls:'pd-input',attr:{'aria-label':label,id:'pd-screen-'+key,placeholder:'e.g. 2h or 2:30'}});
+      inputs[key]=input;
+      input.value=value===null||value===0&&key!=='raw'?'':x(value);
+      input.addEventListener('input',()=>{status.setText('');error.setText('');refreshPreview();});
+      if(key==='prior'){
+        const button=control.createEl('button',{type:'button',text:'Fetch',attr:{'aria-label':'Fetch overnight screen time from the previous day'}});
+        button.addEventListener('click',()=>{
+          const saved=this.plugin.getScreenBreakdown(this.id,this.day).prior;
+          input.value=saved?x(saved):'';
+          status.setText(saved?'Fetched '+x(saved)+' from '+prev+'.':'No overnight screen time is saved for '+prev+'.');
+          error.setText('');refreshPreview();
+        });
+      }
+      row.createDiv({cls:'setting-item-description',text:desc});
+    }
+    const actions=form.createDiv('pd-screen-actions');
+    const save=actions.createEl('button',{type:'submit',cls:'mod-cta',text:'Save'});
+    const cancel=actions.createEl('button',{type:'button',text:'Cancel'});
+    cancel.addEventListener('click',()=>{if(!this.saving)this.close();});
+    const submit=async e=>{
+      e.preventDefault();
+      if(this.saving)return;
+      const edits={};
+      for(const [key,label] of fields){
+        try{
+          const v=parse(inputs[key].value,key);
+          if(v!==initial[key])edits[key]=v;
+        }catch(err){error.setText(label+': '+err.message);inputs[key].focus();return;}
+      }
+      this.saving=save.disabled=cancel.disabled=true;
+      try{await this.plugin.saveScreenFields(this.id,this.day,edits);this.close();}
+      catch(err){error.setText(err.message);}
+      finally{this.saving=save.disabled=cancel.disabled=false;}
+    };
+    form.addEventListener('submit',submit);
+    refreshPreview();
+    inputs.raw.focus();
   }
   onClose(){this.contentEl.empty();if(this.trigger?.isConnected)this.trigger.focus();}
 }

@@ -1,0 +1,35 @@
+name: Publish Productivity Dashboard 1.4.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.4.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.4.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test and build the plugin
+        run: |
+          node -e 'const m=require("./manifest.json"); if(m.id!=="productivity-dashboard" || m.version!=="1.4.0") process.exit(1)'
+          TZ=America/New_York node test.cjs
+          TZ=Asia/Kolkata node test.cjs
+          node pane-width-test.cjs
+          sha256sum -c <<'SUM'
+          b789ba3f915e862bec2a17c5efe734e9519ac7c65a15db7a837e72f8752908a6  main.js
+          675f0ae3d60ffa8380638342b3076c9795ea6486bdc866a6bbe5acac95f3ca5e  manifest.json
+          4535948509d4f9c9331b28c9c54566a9ec642a8482680650474f4595223a9bed  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create 1.4.0 main.js manifest.json styles.css --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Productivity Dashboard 1.4.0" --latest --notes "Screen time now shows all three inputs and an adjusted-total preview in one popup. Fetch copies the saved overnight amount from the previous day, which remains editable. The same transfer still counts once. Dashboard widths recalculate when panes resize or move to another window. Update with BRAT."

@@ -1261,3 +1261,9 @@ body.is-mobile .pd-date-nav .pd-date-button { min-width: 44px; height: 44px; }
 .pd-screen-option button { max-width: 100%; height: auto; text-align: left; white-space: normal; }
 .pd-screen-option .setting-item-description { margin-top: 5px; }
 .pd-screen-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pd-screen-preview { font-weight: 650; margin-bottom: .4rem; }
+.pd-screen-label { display: block; font-weight: 650; margin-bottom: .3rem; }
+.pd-screen-option:last-of-type { border-bottom: none; }
+.pd-screen-control { display: flex; align-items: center; gap: .55rem; }
+.pd-screen-control .pd-input { flex: 1; min-width: 0; }
+.pd-screen-error { color: var(--text-error); }
