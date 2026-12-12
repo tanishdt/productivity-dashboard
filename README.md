@@ -26,6 +26,29 @@ Use **Previous day**, **Today**, and **Next day** beside the date to review or e
 
 The time-source selector changes the dashboard's preference from today onward; older days use the setting already effective for their date. The wake-up and sleep commands still log the real current day.
 
+## Log screen time across midnight
+
+Tap **Screen time** on the daily card. The three options are relative to the date selected at the top of the dashboard:
+
+1. **Total screen time:** copy the full calendar-day total from your phone. Don't subtract anything yourself.
+2. **Extra screen time for this day:** enter the minutes you used your phone after midnight, before going to sleep. These minutes are in the **next calendar day's** phone total.
+3. **Screen time that belongs to the previous day:** use this when the **selected calendar day's** phone total includes time from the previous night. This is the same transfer as option 2 on the previous date. Enter it from either date, not both. Editing it from either side updates the same entry; clear the field or enter zero to remove it.
+
+**Adjusted screen time = phone total + after-midnight time for this day − time that belongs to the previous day.**
+
+### Example: sleeping at 5 a.m.
+
+Suppose your phone shows **10 hours on Monday**, and you use it for **2 more hours after midnight** before going to sleep at 5 a.m. on Tuesday. Tuesday's phone report later shows **8 hours**, including those same 2 hours.
+
+| Date selected | Phone total | Add: this day's spillover | Subtract: previous day's spillover | Dashboard total |
+| --- | ---: | ---: | ---: | ---: |
+| Monday | 10h | 2h | 0h | **12h** |
+| Tuesday | 8h | 0h | 2h | **6h** |
+
+On Monday you can log **2h** under **Extra screen time for this day**. If you log it on Tuesday instead, enter **2h** under **Screen time that belongs to the previous day**. The two days still add up to 18 hours; none of the time gets counted twice. If you also stay up past midnight on Tuesday, enter Tuesday's own extra time separately.
+
+The dashboard keeps the phone totals unchanged in your daily notes. The Screen time button, work-day history and CSV use adjusted totals. Older records are unchanged until you add a transfer. If you haven't entered a phone total for a date, its adjusted total stays blank. Transfers are entered manually; the plugin doesn't read your phone's Screen Time or Digital Wellbeing records.
+
 ## Choose where productive time comes from
 
 On the **Today** card, choose **Productive time source**:
@@ -38,5 +61,5 @@ Selections are per Productivity Dashboard and apply from the local date you make
 
 ## Testing
 
-Run `TZ=America/New_York node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the new integration is maintained in `automatic-time.js` and included in the compiled plugin.
+Run `TZ=America/New_York node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the time integrations are maintained in `automatic-time.js`, `screen-time.js`, and `screen-time-ui.js` and included in `main.js`.
 

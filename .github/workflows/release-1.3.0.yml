@@ -1,0 +1,39 @@
+name: Publish Productivity Dashboard 1.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.3.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.3.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the dashboard and verify the installation files
+        run: |
+          TZ=America/New_York node test.cjs
+          TZ=Asia/Kolkata node test.cjs
+          sha256sum -c <<'SUM'
+          6dc884cb9540d6a0aa77d014b8befb8b66c5a7bd477a17274b62420e1eee76b0  main.js
+          e0308605160ab9e95aa831e2b9af067b784902858cdf59d8201fd74471cff93c  manifest.json
+          aced86a91fdb794c3f1dec1aae016b05aef61998d8e5a8c483d17ef2c53898ec  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.3.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release 1.3.0 already exists; leaving it untouched."
+            exit 0
+          fi
+          gh release create 1.3.0 main.js manifest.json styles.css \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Productivity Dashboard 1.3.0" --latest \
+            --notes "Screen time now follows the waking day when you stay up past midnight. Tap Screen time to enter the phone total, add after-midnight use to the selected day, or assign some of the selected day's phone total to the previous day. One shared transfer keeps the same minutes from being counted twice. Example: 10h on Monday plus 2h after midnight makes 12h for Monday; Tuesday's 8h phone total becomes 6h. Install or update with BRAT: tanishdt/productivity-dashboard."

@@ -47,8 +47,14 @@ class MarkdownRenderChild {
   dispose(){for(const fn of this.cleanup)fn()}
 }
 class UI {constructor(){}}
+let modal;
+class Modal extends UI {
+  constructor(){super();this.titleEl=new El('h2');this.contentEl=new El('main');this.modalEl=new El('section')}
+  open(){modal=this;this.onOpen()}
+  close(){this.onClose?.();if(modal===this)modal=null}
+}
 class File {constructor(path){this.path=path}}
-const api = { Plugin, MarkdownRenderChild, PluginSettingTab:UI, Modal:UI,FuzzySuggestModal:UI,
+const api = { Plugin, MarkdownRenderChild, PluginSettingTab:UI, Modal,FuzzySuggestModal:UI,
  Notice:UI,TFile:File, normalizePath:s=>s.replace(/\/$/,''),setIcon(){} };
 const load=Module._load;
 Module._load=function(id,...other){return id==='obsidian'?api:load.call(this,id,...other)};
@@ -137,6 +143,7 @@ assert.ok(statsRoot.find(el=>el.opts.text==='55m'));
 assert.ok(!statsRoot.find(el=>el.opts.text==='2h'));
 const note=root.find(el=>el.opts.attr?.['aria-label']==='Note for selected day');
 assert.equal(note.value,'Past note');
+const realDaySave=p.days.save;
 const writes=[];
 p.days.save=async(dash,original,data)=>{await sleep(5);writes.push({dash,date:data.date,note:data.note,wake:data.wake});const path=original?.path||data.date;p.days.days.set(path,{...data,path,dashboardId:dash});return true};
 note.value='Past edit';
@@ -177,8 +184,99 @@ assert.equal(fullRoot.find(el=>el.tag==='time').opts.attr.datetime,yesterday);
 assert.ok(fullRoot.find(el=>el.opts.text==='Selected day'));
 assert.ok(fullRoot.find(el=>el.opts.text==='View data through selected date'));
 assert.equal(p.viewDay('other'),'2026-03-10');
+// Restore the actual daily-note writer and simulate persistence, including metadata reload.
+p.days.save=realDaySave;
+const files=new Map();
+const hydrate=(path,frontmatter)=>{
+  const f=new File(path);
+  files.set(path,f);records.set(f,frontmatter);p.days.upsertFromCache(f);
+  return f;
+};
+for(const path of ['past','current'])p.days.drop(path);
+const folder='Productivity Logs/cfa/';
+hydrate(folder+yesterday+'.md',{dashboard:'cfa',date:yesterday,daytype:'work',screen_min:600,productive_min:300});
+hydrate(folder+today+'.md',{dashboard:'cfa',date:today,daytype:'work',screen_min:480,productive_min:240});
+app.vault.getAbstractFileByPath=path=>files.get(path)||null;
+app.fileManager={async processFrontMatter(file,edit){edit(records.get(file));}};
+app.vault.process=async (file,edit)=>{file.body=edit(file.body||'---\n---\n');};
+const getScreen=day=>p.getScreenBreakdown('cfa',day);
+const screenButton=()=>root.find(el=>el.tag==='button'&&el.opts.attr?.['aria-label']==='Screen time');
+const modalButton=label=>modal.contentEl.find(el=>el.tag==='button'&&el.opts.text===label);
+const inputInModal=()=>modal.contentEl.find(el=>el.tag==='input');
+draw();
+assert.equal(screenButton().opts.text,'10h');
+screenButton().handlers.click();
+assert.match(modal.titleEl.opts.text,/Screen time/);
+assert.deepEqual(modal.contentEl.children.filter(e=>e.opts.cls==='pd-screen-option').map(e=>e.children[0].opts.text),
+  ['Total screen time','Extra screen time for this day','Screen time that belongs to the previous day']);
+modalButton('Extra screen time for this day').handlers.click();
+inputInModal().value='2h';
+await modalButton('Save').handlers.click();
+assert.deepEqual(getScreen(yesterday),{raw:600,extra:120,prior:0,total:720});
+assert.deepEqual(getScreen(today),{raw:480,extra:0,prior:120,total:360});
+assert.equal(p.effectiveDays('cfa').find(r=>r.date===yesterday).screenMin,720);
+nav('next').handlers.click();
+assert.equal(chosenDate(),today);
+assert.equal(screenButton().opts.text,'6h');
+screenButton().handlers.click();
+modalButton('Screen time that belongs to the previous day').handlers.click();
+assert.equal(inputInModal().value,'2h');
+inputInModal().value='1:75';
+await modalButton('Save').handlers.click();
+assert.ok(modal.contentEl.find(el=>el.opts.attr?.role==='alert').opts.text);
+assert.equal(getScreen(today).total,360);
+inputInModal().value='2h 30m';
+await modalButton('Save').handlers.click();
+assert.equal(getScreen(yesterday).total,750);
+assert.equal(getScreen(today).total,330);
+await assert.rejects(p.saveScreenTime('cfa',today,'total',149),/lower/);
+await assert.rejects(p.saveScreenTime('cfa',yesterday,'extra',481),/exceed/);
+assert.equal(getScreen(today).raw,480);
+assert.equal(records.get(files.get(folder+yesterday+'.md')).screen_after_midnight_min,150);
+assert.equal(records.get(files.get(folder+today+'.md')).screen_min,480);
+p.days.reindexAll();
+assert.equal(getScreen(today).total,330);
+assert.equal(getScreen(yesterday).total+getScreen(today).total,1080);
+await p.saveScreenTime('cfa',today,'prior',null);
+assert.equal(getScreen(yesterday).total,600);
+assert.equal(getScreen(today).total,480);
+await p.saveScreenTime('cfa',today,'extra',90);
+assert.equal(getScreen(today).total,570);
+assert.deepEqual(getScreen('2026-03-10'),{raw:null,extra:0,prior:90,total:null});
+assert.equal(p.getScreenBreakdown('other',today).total,null);
+await p.saveScreenTime('cfa',today,'extra',0);
+// History's edit flow must preserve a separately saved transfer.
+const beforeTransfer=p.days.get('cfa',yesterday);
+await p.saveScreenTime('cfa',yesterday,'extra',120);
+await p.applyDayEdit('cfa',beforeTransfer,{...beforeTransfer,note:'Updated note'});
+assert.equal(getScreen(yesterday).extra,120);
+assert.equal(getScreen(today).total,360);
+assert.equal(p.days.get('cfa',yesterday).note,'Updated note');
+screenButton().handlers.click();
+modalButton('Total screen time').handlers.click();
+assert.equal(inputInModal().value,'8h');
+inputInModal().value='9h';
+await modalButton('Save').handlers.click();
+assert.equal(getScreen(today).total,420);
+await p.saveScreenTime('cfa',today,'total',480);
+p.selectViewDay('cfa',today);
+fullChild.render();
+let clipboard;
+Object.defineProperty(global,'navigator',{value:{clipboard:{async writeText(content){clipboard=content;}}},configurable:true});
+fullRoot.find(el=>el.tag==='button'&&el.find(child=>child.opts.text==='View data through selected date')).handlers.click();
+modalButton('Copy CSV').handlers.click();
+await Promise.resolve();
+const csv=clipboard.trim().split('\n').map(row=>row.split(','));
+const screenColumn=csv[0].indexOf('screen_min');
+assert.ok(screenColumn>=0);
+assert.equal(csv.find(row=>row[0]===yesterday)[screenColumn],'720');
+assert.equal(csv.find(row=>row[0]===today)[screenColumn],'360');
+modal.close();
+// Validate the shipped source matches the code embedded in the installation file.
+const fs=require('node:fs'), bundle=fs.readFileSync(__dirname+'/main.js','utf8');
+for(const name of ['screen-time.js','screen-time-ui.js'])assert.ok(bundle.includes(fs.readFileSync(__dirname+'/'+name,'utf8')));
 child.dispose();
 statsChild.dispose();
 p.onunload();
-console.log('Passed: real code-block rendering, shared date navigation, as-of stats, DST boundary, rapid edit followed by navigation, today command and midnight rollover, four source choices, custom folders, no double count, missing/disabled UI, metadata edits and deletions, no manual overwrite, and prior-day protection.');
+console.log('Passed: real code-block rendering, shared date navigation, as-of stats, DST boundary, rapid edit followed by navigation, today command and midnight rollover, four source choices, custom folders, no double count, missing/disabled UI, metadata edits and deletions, no manual overwrite, prior-day protection, and overnight screen-time editing, validation, and note persistence.');
 })().catch(e=>{console.error(e);process.exitCode=1});

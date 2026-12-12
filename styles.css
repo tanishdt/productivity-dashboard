@@ -1250,3 +1250,14 @@ body.is-mobile .pd-date-nav .pd-date-button { min-width: 44px; height: 44px; }
 	.pd-prod-hero .pd-clock { font-size: 1.45rem; }
 	.pd-prod-hero .pd-date-side .pd-play { width: 44px; height: 44px; min-width: 44px; }
 }
+
+/* Screen-time adjustments use the same themed controls as the daily card. */
+.pd-quick .pd-screen-button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+.pd-screen-option { padding: 10px 0; border-bottom: 1px solid var(--background-modifier-border); }
+.pd-screen-option button { max-width: 100%; height: auto; text-align: left; white-space: normal; }
+.pd-screen-option .setting-item-description { margin-top: 5px; }
+.pd-screen-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
