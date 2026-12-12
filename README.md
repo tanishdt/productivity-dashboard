@@ -6,6 +6,8 @@ A daily productivity dashboard inside your vault. Log when you wake up and go to
 - **Streaks and history:** Track consecutive good days and search past entries by date, day type, verdict, or note.
 - **Multiple layouts:** Create a full dashboard in a note or use the plugin's commands to split it into individual blocks.
 
+If your phone’s screen-time report splits a late night across two days, the [worked screen-time example](https://tools.tanish.digital/blog/obsidian/productivity-dashboard/track-screen-time-and-productivity/) shows what goes in each field and how to carry time over without counting it twice.
+
 ## Install with BRAT (recommended)
 
 1. Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat) in Obsidian's **Community plugins**.
