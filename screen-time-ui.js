@@ -4,13 +4,14 @@ class PDScreenTimeModal extends E.Modal {
   }
   onOpen(){
     const el=this.contentEl;
-    this.titleEl.setText('Screen time · '+this.day);
+    this.titleEl.setText('Unproductive screen time · '+this.day);
     const initial=this.plugin.getScreenBreakdown(this.id,this.day);
     const prev=screenDateOffset(this.day,-1), next=screenDateOffset(this.day,1);
     const fields=[
       ['raw','Total screen time',initial.raw,'Copy the unadjusted total shown on your phone for this date.'],
       ['extra','Extra screen time for this day',initial.extra,'After-midnight use before you slept. Your phone counts it under '+next+'.'],
       ['prior','Screen time that belongs to the previous day',initial.prior,'The part of this date’s phone total that belongs to '+prev+'.'],
+      ['productive','Productive screen time',initial.productive,'Only the part of this day’s adjusted screen time spent productively. This is separate from total productive time.'],
     ];
     const inputs={};
     const preview=el.createDiv({cls:'pd-screen-preview',attr:{'aria-live':'polite'}});
@@ -28,8 +29,11 @@ class PDScreenTimeModal extends E.Modal {
     function refreshPreview(){
       try{
         const raw=parse(inputs.raw.value,'raw'),extra=parse(inputs.extra.value,'extra'),prior=parse(inputs.prior.value,'prior');
-        preview.setText(raw===null?'Adjusted screen time: not entered':prior>raw?'Adjusted screen time: check the previous-day amount':'Adjusted screen time: '+x(raw+extra-prior));
-      }catch{preview.setText('Adjusted screen time: check the entered durations');}
+        const productive=parse(inputs.productive.value,'productive');
+        const {total,unproductive}=screenBreakdown({screenMin:raw,screenAfterMidnightMin:extra,productiveScreenMin:productive},{screenAfterMidnightMin:prior});
+        const label='Unproductive screen time: ';
+        preview.setText(raw===null?label+'enter the phone total':total===null?label+'check the previous-day amount':unproductive===null?label+'productive time exceeds '+x(total)+' adjusted':label+x(unproductive)+' ('+x(total)+' adjusted − '+x(productive)+' productive)');
+      }catch{preview.setText('Unproductive screen time: check the entered durations');}
     }
     for(const [key,label,value,desc] of fields){
       const row=form.createDiv('pd-screen-option');

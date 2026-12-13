@@ -30,26 +30,28 @@ The time-source selector changes the dashboard's preference from today onward; o
 
 ## Log screen time across midnight
 
-Tap **Screen time** on the daily card. All three fields are in one popup; enter as many as needed and press **Save** once. They are relative to the date selected at the top of the dashboard:
+Tap **Unproductive screen time** on the daily card. All four fields are in one popup; enter as many as needed and press **Save** once. They are relative to the date selected at the top of the dashboard:
 
 1. **Total screen time:** copy the full calendar-day total from your phone. Don't subtract anything yourself.
 2. **Extra screen time for this day:** enter the minutes you used your phone after midnight, before going to sleep. These minutes are in the **next calendar day's** phone total.
 3. **Screen time that belongs to the previous day:** use this when the **selected calendar day's** phone total includes time from the previous night. This is the same transfer as option 2 on the previous date. Enter it from either date, not both. Editing it from either side updates the same entry; clear the field or enter zero to remove it. **Fetch** fills this field from the amount already recorded on the previous day; you can still edit it before saving.
 
-**Adjusted screen time = phone total + after-midnight time for this day − time that belongs to the previous day.**
+4. **Productive screen time:** enter the part of the adjusted total you spent productively on a screen, including any productive use after midnight that belongs to this day. Leave it blank to subtract nothing. This is not your total productive time from Study Dashboard, Work Dashboard, or manual tracking.
+
+**Unproductive screen time = total screen time + extra screen time for this day − screen time that belongs to the previous day − productive screen time.**
 
 ### Example: sleeping at 5 a.m.
 
 Suppose your phone shows **10 hours on Monday**, and you use it for **2 more hours after midnight** before going to sleep at 5 a.m. on Tuesday. Tuesday's phone report later shows **8 hours**, including those same 2 hours.
 
-| Date selected | Phone total | Add: this day's spillover | Subtract: previous day's spillover | Dashboard total |
-| --- | ---: | ---: | ---: | ---: |
-| Monday | 10h | 2h | 0h | **12h** |
-| Tuesday | 8h | 0h | 2h | **6h** |
+| Day | Phone total | This day's spillover | Previous day's spillover | Adjusted total | Productive screen time | Unproductive screen time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Monday | 10h | +2h | 0h | 12h | 3h | **9h** |
+| Tuesday | 8h | 0h | −2h | 6h | 2h | **4h** |
 
 On Monday you can log **2h** under **Extra screen time for this day**. On Tuesday, use **Fetch** for the amount already recorded on Monday, or enter **2h** manually if you did not log it on Monday. The two days still add up to 18 hours; none of the time gets counted twice. If you also stay up past midnight on Tuesday, enter Tuesday's own extra time separately.
 
-The dashboard keeps the phone totals unchanged in your daily notes. The Screen time button, work-day history and CSV use adjusted totals. Older records are unchanged until you add a transfer. If you haven't entered a phone total for a date, its adjusted total stays blank. Transfers are entered manually; the plugin doesn't read your phone's Screen Time or Digital Wellbeing records.
+The dashboard keeps phone totals unchanged in your daily notes. The daily card, graph, and history show unproductive screen time. CSV exports keep the adjusted total in `screen_min` and add `productive_screen_min` and `unproductive_screen_min`. Older notes need no migration: productive screen time is treated as zero until you enter it. If you haven't entered a phone total, unproductive screen time remains blank. The plugin doesn't read your phone's Screen Time or Digital Wellbeing records.
 
 ## Choose where productive time comes from
 

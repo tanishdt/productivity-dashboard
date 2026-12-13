@@ -1,0 +1,35 @@
+name: Publish Productivity Dashboard 1.5.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.5.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.5.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test and build the plugin
+        run: |
+          node -e 'const m=require("./manifest.json"); if(m.id!=="productivity-dashboard" || m.version!=="1.5.0") process.exit(1)'
+          TZ=America/New_York node test.cjs
+          TZ=Asia/Kolkata node test.cjs
+          node pane-width-test.cjs
+          sha256sum -c <<'SUM'
+          171bcf581aaf256186ed2388a4f2e2844f6cf62f3fcd3cc26b741c4b8d1a42f5  main.js
+          847b3058b47b429c9f75f483964883a6e885ad8d60b17bb1535a4af7ad2abff3  manifest.json
+          4535948509d4f9c9331b28c9c54566a9ec642a8482680650474f4595223a9bed  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.5.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create 1.5.0 main.js manifest.json styles.css --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Productivity Dashboard 1.5.0" --latest --notes "The daily card now shows Unproductive screen time. The same popup lets you enter productive screen time and see it deducted after overnight adjustments. Older notes are preserved, and CSV includes both productive and unproductive screen minutes. Update with BRAT."
