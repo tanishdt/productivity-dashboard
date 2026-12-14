@@ -68,3 +68,7 @@ Selections are per Productivity Dashboard and apply from the local date you make
 Run `TZ=America/New_York node test.cjs` to exercise the dashboard's Markdown block with simulated Obsidian APIs. The original 1.0.0 development source was not distributed; the time integrations are maintained in `automatic-time.js`, `screen-time.js`, `screen-time-ui.js`, and `pane-width.js` and included in `main.js`. Run `node pane-width-test.cjs` for pane and window resize regression checks.
 
 Maintained by [Tanish Vijay](https://www.tanish.digital/).
+
+## Reuse and attribution
+
+This plugin was created by [Tanish Vijay](https://tanish.digital/). Under the [MIT License](LICENSE), you must retain the original copyright and license notices in all copies or substantial portions of the software. If you publish a fork or build on this plugin, a credit in your README such as “Based on work by Tanish Vijay” is appreciated.
