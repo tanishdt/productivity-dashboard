@@ -8,6 +8,12 @@ A daily productivity dashboard inside your vault. Log when you wake up and go to
 
 If your phone’s screen-time report splits a late night across two days, the [worked screen-time example](https://tools.tanish.digital/blog/obsidian/productivity-dashboard/track-screen-time-and-productivity/) shows what goes in each field and how to carry time over without counting it twice.
 
+## Latest release
+
+[1.5.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.5.0)
+
+Open **Unproductive screen time** to enter phone usage, move after-midnight minutes to the right day, and subtract productive screen use. A carryover entered from either date updates the same transfer. See [the four fields and worked example](#log-screen-time-across-midnight). The repository is MIT-licensed.
+
 ## Install with BRAT (recommended)
 
 1. Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat) in Obsidian's **Community plugins**.
@@ -62,6 +68,10 @@ On the **Today** card, choose **Productive time source**:
 - **Study + Work dashboards**: count both. Overlapping sessions count once.
 
 Selections are per Productivity Dashboard and apply from the local date you make the change. Switching modes does not modify your manual entries or earlier dates. Past automatic days continue to reflect their selected session logs; if a source is disabled or removed, its totals are unavailable, not zero. No notes are created or altered in either source dashboard. If a selected plugin isn't installed or enabled, the Today card tells you how to set it up. A recorded work day still needs wake and sleep times to get a productivity verdict.
+
+## License
+
+Productivity Dashboard is distributed under the [MIT License](LICENSE).
 
 ## Testing
 
