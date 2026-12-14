@@ -10,7 +10,9 @@ If your phone’s screen-time report splits a late night across two days, the [w
 
 ## Latest release
 
-[1.5.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.5.0)
+[1.5.1](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.5.1)
+
+The daily **Verdict** shows the rating and percentage together, for example **Average day, 54%**. Hover over it to see productive time divided by available productive hours. The rating rules and saved logs are unchanged.
 
 Open **Unproductive screen time** to enter phone usage, move after-midnight minutes to the right day, and subtract productive screen use. A carryover entered from either date updates the same transfer. See [the four fields and worked example](#log-screen-time-across-midnight). The repository is MIT-licensed.
 

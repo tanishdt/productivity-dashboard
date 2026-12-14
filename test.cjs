@@ -89,6 +89,22 @@ p.blocks['productivity-stats']('id: cfa',statsRoot,{addChild(v){statsChild=v}});
 child.onload();
 statsChild.onload();
 const draw=()=>child.render();
+// Exercise the live Verdict pill, not the existing export percentage.
+const verdictFor=(record)=>{
+  const target=new El('article');
+  child.renderToday(target,[record],new Date());
+  return target.find(el=>el.children.some(c=>c.opts.text==='Verdict'));
+};
+const baseDay={date:today,dayType:'work',wake:'09:00',sleep:'18:00',essentialsMin:60,urgentMin:0,extraSleepMin:0,note:"",screenMin:null,screenAfterMidnightMin:0,productiveScreenMin:0};
+const verdict=verdictFor({...baseDay,productiveMin:259});
+assert.equal(verdict.children[1].opts.text,'Average day, 54%');
+assert.match(verdict.opts.attr.title,/54% productive.*4h 19m of 8h available/);
+assert.equal(verdictFor({...baseDay,productiveMin:0}).children[1].opts.text,'Very bad day, 0%');
+assert.equal(verdictFor({...baseDay,productiveMin:540}).children[1].opts.text,'Excellent day, 113%');
+assert.equal(verdictFor({...baseDay,productiveMin:null}),undefined);
+assert.equal(verdictFor({...baseDay,productiveMin:259,essentialsMin:540}),undefined);
+assert.equal(verdictFor({...baseDay,productiveMin:259,dayType:'off'}),undefined);
+
 const sleep=(ms=90)=>new Promise(resolve=>setTimeout(resolve,ms));
 const picker=()=>root.find(el=>el.tag==='select'&&el.opts.attr?.['aria-label']==='Productive time source');
 const value=()=>root.find(el=>el.opts.attr?.['aria-label']==='Automatic productive time')?.opts.text;
