@@ -10,7 +10,9 @@ If your phone’s screen-time report splits a late night across two days, the [w
 
 ## Latest release
 
-[1.5.1](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.5.1)
+[1.6.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.6.0)
+
+The **Activity** heatmap labels every color with its percentage range. Select **Edit ranges** to customize the cutoffs for this dashboard.
 
 The daily **Verdict** shows the rating and percentage together, for example **Average day, 54%**. Hover over it to see productive time divided by available productive hours. The rating rules and saved logs are unchanged.
 
@@ -35,6 +37,20 @@ Run **Create productivity dashboard** from the command palette. Use **Log wake-u
 Use **Previous day**, **Today**, and **Next day** beside the date to review or edit a day directly in the main card. The live clock is shown only for today. Panels and exports show records through the selected date. If your note uses separate Productivity Dashboard blocks, those blocks follow the same date.
 
 The time-source selector changes the dashboard's preference from today onward; older days use the setting already effective for their date. The wake-up and sleep commands still log the real current day.
+
+## Activity heatmap ranges
+
+The heatmap rates logged work days by **productive time ÷ available productive hours × 100**. Its default color bands are:
+
+| Heatmap rating | Productive percentage |
+| --- | --- |
+| Very bad day | Under 30% |
+| Bad day | 30% to under 50% |
+| Average day | 50% to under 70% |
+| Good day | 70% to under 80% |
+| Excellent day | 80% and above |
+
+Select **Activity → Edit ranges**. Enter four increasing whole percentages (1–100), then **Save**. The lowest band starts at 0%. To restore the defaults, choose **Reset to defaults** and **Save**. Changes recolor the heatmap for all dates on that dashboard; they do not change recorded hours, daily verdicts, targets, or streaks. Non-work days keep their own colors, and unrated work days are unfilled.
 
 ## Log screen time across midnight
 

@@ -1172,6 +1172,38 @@ body.is-mobile .pd-tile-edit {
 }
 .pd-prod-legend {
 	flex-wrap: wrap;
+	justify-content: flex-start;
+	column-gap: 12px;
+	row-gap: 6px;
+}
+.pd-heatmap-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	white-space: nowrap;
+}
+.pd-heatmap-legend-item .pd-cell {
+	flex: 0 0 12px;
+}
+.pd-heatmap-edit {
+	flex-shrink: 0;
+}
+.pd-heatmap-fields {
+	display: grid;
+	gap: 8px;
+}
+.pd-heatmap-range-field {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+}
+.pd-heatmap-range-field input {
+	width: 6em;
+}
+.pd-heatmap-error:not(:empty) {
+	margin-top: 8px;
+	color: var(--text-error);
 }
 .pd-legend-gap {
 	width: 10px;

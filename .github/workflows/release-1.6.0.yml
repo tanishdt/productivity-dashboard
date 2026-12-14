@@ -1,0 +1,35 @@
+name: Publish Productivity Dashboard 1.6.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.6.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.6.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test and build the plugin
+        run: |
+          node -e 'const m=require("./manifest.json"); if(m.id!=="productivity-dashboard" || m.version!=="1.6.0") process.exit(1)'
+          TZ=America/New_York node test.cjs
+          TZ=Asia/Kolkata node test.cjs
+          node pane-width-test.cjs
+          sha256sum -c <<'SUM'
+          0a56478b65685ba2ca5db80d91c4bde4ca825913a42ef958cfa112da93687412  main.js
+          b48a49582d6815a066a102abce72980a71ea0ca0ef848d30840737f17699d815  manifest.json
+          7215c18298791c82be81a277cc989e6cdbabe62ead3fe6f52202698d727f61ad  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.6.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create 1.6.0 main.js manifest.json styles.css --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Productivity Dashboard 1.6.0" --latest --notes "The Activity heatmap now shows the percent range for every color. Use Edit ranges to set the four cutoffs per dashboard or restore defaults. Daily verdicts, saved logs, targets and streaks are unchanged. Includes the verdict percentage and hover explanation from 1.5.1."
