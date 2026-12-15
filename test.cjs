@@ -158,6 +158,36 @@ heatAction('Reset to defaults').handlers.click();
 await heatAction('Save').handlers.click();
 assert.deepEqual(p.prodHeatmapRanges('cfa'),[30,50,70,80]);
 
+// Verify the light-red default, editable special-day colors, legend sync and storage.
+assert.equal(heatCell(heatFor(180)).style.background, '#F87171');
+assert.notEqual(heatCell(heatFor(180)).style.background, heatCell(heatFor(60)).style.background);
+assert.notEqual(heatCell(heatFor(180)).style.background, heatCell(heatFor(259)).style.background);
+const openColors=()=>heatFor(180).find(e=>e.opts.attr?.['aria-label']==='Edit activity heatmap colors').handlers.click();
+openColors();
+assert.equal(modal.titleEl.opts.text,'Activity heatmap colors');
+assert.equal(heatInput('Bad day color').value,'#f87171');
+const chosen=[['Bad day','work','#e55361'],['Free day','free','#4567ab'],['Vacation','vacation','#246824'],['Off day','off','#abc123']];
+for(const [label,,color] of chosen)heatInput(label+' color').value=color;
+await heatAction('Save').handlers.click();
+for(const [label,type,color] of chosen){
+  const view=heatFor(180,type);
+  assert.equal(heatCell(view).style.background,color);
+  assert.ok(heatLegend(view).children.some(item=>item.children[0]?.style.background===color && item.children[1]?.opts.text.startsWith(label)));
+}
+assert.deepEqual(p.prodHeatmapRanges('cfa'),[30,50,70,80]);
+assert.notEqual(p.prodHeatmapColors('another-dashboard').free,'#4567ab');
+await restored.loadSettings();
+assert.equal(restored.prodHeatmapColors('cfa').free,'#4567ab');
+openColors();
+heatAction('Reset colors').handlers.click();
+heatAction('Cancel').handlers.click();
+assert.equal(p.prodHeatmapColors('cfa').free,'#4567ab');
+openColors();
+heatAction('Reset colors').handlers.click();
+await heatAction('Save').handlers.click();
+assert.equal(p.settings.productivity.cfa.heatmapColors,undefined);
+assert.equal(heatCell(heatFor(180)).style.background,'#F87171');
+
 
 const sleep=(ms=90)=>new Promise(resolve=>setTimeout(resolve,ms));
 const picker=()=>root.find(el=>el.tag==='select'&&el.opts.attr?.['aria-label']==='Productive time source');

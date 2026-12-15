@@ -1299,3 +1299,16 @@ body.is-mobile .pd-date-nav .pd-date-button { min-width: 44px; height: 44px; }
 .pd-screen-control { display: flex; align-items: center; gap: .55rem; }
 .pd-screen-control .pd-input { flex: 1; min-width: 0; }
 .pd-screen-error { color: var(--text-error); }
+
+.pd-heatmap-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 4px 8px;
+}
+.pd-heatmap-color-field input[type="color"] {
+	width: 3.5rem;
+	height: 2rem;
+	padding: 0.15rem;
+	cursor: pointer;
+}

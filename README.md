@@ -10,7 +10,7 @@ If your phone’s screen-time report splits a late night across two days, the [w
 
 ## Latest release
 
-[1.6.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.6.0)
+[1.7.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.7.0)
 
 The **Activity** heatmap labels every color with its percentage range. Select **Edit ranges** to customize the cutoffs for this dashboard.
 
@@ -50,7 +50,7 @@ The heatmap rates logged work days by **productive time ÷ available productive 
 | Good day | 70% to under 80% |
 | Excellent day | 80% and above |
 
-Select **Activity → Edit ranges**. Enter four increasing whole percentages (1–100), then **Save**. The lowest band starts at 0%. To restore the defaults, choose **Reset to defaults** and **Save**. Changes recolor the heatmap for all dates on that dashboard; they do not change recorded hours, daily verdicts, targets, or streaks. Non-work days keep their own colors, and unrated work days are unfilled.
+Select **Activity → Edit ranges**. Enter four increasing whole percentages (1–100), then **Save**. The lowest band starts at 0%. To restore the defaults, choose **Reset to defaults** and **Save**. Changes recolor the heatmap for all dates on that dashboard; they do not change recorded hours, daily verdicts, targets, or streaks. Non-work days have separate colors, and unrated work days are unfilled.
 
 ## Log screen time across midnight
 
@@ -100,3 +100,8 @@ Maintained by [Tanish Vijay](https://www.tanish.digital/).
 ## Reuse and attribution
 
 This plugin was created by [Tanish Vijay](https://tanish.digital/). Under the [MIT License](LICENSE), you must retain the original copyright and license notices in all copies or substantial portions of the software. If you publish a fork or build on this plugin, a credit in your README such as “Based on work by Tanish Vijay” is appreciated.
+
+### Activity heatmap colors
+
+**Bad day** defaults to a lighter red, **Very bad day** to deep red, and **Average day** to yellow.
+Select **Activity → Edit colors** to customize the five rating colors and **Free day**, **Vacation**, and **Off day** for this dashboard. The calendar and legend update together. **Reset colors → Save** restores the default palette without changing the percentage ranges or daily logs.
