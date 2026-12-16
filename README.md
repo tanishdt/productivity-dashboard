@@ -10,7 +10,9 @@ If your phone’s screen-time report splits a late night across two days, the [w
 
 ## Latest release
 
-[1.7.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.7.0)
+[1.8.0](https://github.com/tanishdt/productivity-dashboard/releases/tag/1.8.0)
+
+The **Went to sleep** clock now suggests a bedtime date. Check it or override it with **Same day** or **Next day**. See [how overnight bedtimes work](#log-a-bedtime-across-midnight).
 
 The **Activity** heatmap labels every color with its percentage range. Select **Edit ranges** to customize the cutoffs for this dashboard.
 
@@ -37,6 +39,17 @@ Run **Create productivity dashboard** from the command palette. Use **Log wake-u
 Use **Previous day**, **Today**, and **Next day** beside the date to review or edit a day directly in the main card. The live clock is shown only for today. Panels and exports show records through the selected date. If your note uses separate Productivity Dashboard blocks, those blocks follow the same date.
 
 The time-source selector changes the dashboard's preference from today onward; older days use the setting already effective for their date. The wake-up and sleep commands still log the real current day.
+
+## Log a bedtime across midnight
+
+Sometimes the bedtime clock reads later than the wake-up clock, even though bedtime was **the next day**. For example, an entry starting at 3:00 a.m. Monday and ending at 5:30 a.m. Tuesday spans **26 hours 30 minutes**, not 2 hours 30 minutes. Comparing the clocks alone gives the wrong result.
+
+1. Open the dashboard entry for the date you woke up.
+2. Select the clock beside **Went to sleep**, or open **Edit selected day**. Enter the bedtime.
+3. Check the date shown under **Bedtime date**. **Auto** suggests **Next day** if the time is at or before wake-up, or if both clocks are early morning and no more than four hours apart. Otherwise it suggests **Same day**. With no wake-up entered yet, an early-morning time before 6:00 a.m. suggests **Next day**.
+4. If the suggestion is wrong, choose **Same day** or **Next day**, then **Save**. The dashboard saves the chosen date and won't guess again when you reopen that entry. You can change it anytime.
+
+The entry stays on the wake-up day. **Hours awake** is the time between the two local clock readings, using the selected dates, minus **Extra sleep**. In the fictional Monday example above, logging a three-hour nap gives **23 hours 30 minutes awake**. A longer-than-24-hour entry is allowed. Older entries keep their existing calculations until you edit their bedtime. After-midnight phone usage remains a separate setting and isn't moved by changing the bedtime date.
 
 ## Activity heatmap ranges
 

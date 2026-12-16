@@ -1,0 +1,35 @@
+name: Publish Productivity Dashboard 1.8.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-1.8.0.yml']
+permissions:
+  contents: write
+concurrency: productivity-dashboard-release-1.8.0
+jobs:
+  release:
+    if: github.repository == 'tanishdt/productivity-dashboard' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test and build the plugin
+        run: |
+          node -e 'const m=require("./manifest.json"); if(m.id!=="productivity-dashboard" || m.version!=="1.8.0") process.exit(1)'
+          TZ=America/New_York node test.cjs
+          TZ=Asia/Kolkata node test.cjs
+          node pane-width-test.cjs
+          sha256sum -c <<'SUM'
+          9d450500db9c8faf69f80a76b76c797ed93aaea12cdf5f525de95de78db825c9  main.js
+          b77a5443727626d1194d904912f66dbfd8a9e4d6d17595964d1b954cd870492a  manifest.json
+          48436f81b8f1a28794dad7b808cd3f24e83b7703704d7be95abdad631e4cd890  styles.css
+          SUM
+      - name: Publish the BRAT-ready release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view 1.8.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create 1.8.0 main.js manifest.json styles.css --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Productivity Dashboard 1.8.0" --latest --notes "The bedtime clock now suggests Same day or Next day and lets you override the date before saving. The entry stays on the wake-up date, and time spans over 24 hours are supported. Extra sleep is still deducted separately. Existing logs keep their original calculations until bedtime is edited. See the README for the reasoning, controls, and a fictional worked example."

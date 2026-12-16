@@ -1312,3 +1312,29 @@ body.is-mobile .pd-date-nav .pd-date-button { min-width: 44px; height: 44px; }
 	padding: 0.15rem;
 	cursor: pointer;
 }
+
+/* Bedtime date picker */
+.pd-bedtime-button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: 100%;
+  min-height: 36px;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.pd-bedtime-button svg { width: 16px; height: 16px; flex: none; }
+.pd-bedtime-fields {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.pd-bedtime-fields label {
+  display: grid;
+  gap: .35rem;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.pd-bedtime-fields input, .pd-bedtime-fields select { width: 100%; }
+.pd-bedtime-status { color: var(--text-muted); }
